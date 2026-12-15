@@ -1,3 +1,4 @@
+import json
 import logging
 from typing import Optional, Tuple, Dict
 import time
@@ -61,17 +62,15 @@ class RateLimiter:
         # Get current bucket state
         bucket_data = await self.redis.get(redis_key)
         if bucket_data is None:
-            # Initialize bucket
+            # Initialize a full bucket and fall through, so the first
+            # request consumes a token like every later request.
             bucket = {
                 'tokens': rate_limit_value,
                 'last_update': now
             }
-            await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), str(bucket))
-            return False
-
-        # Parse bucket data
-        import json
-        bucket = json.loads(bucket_data)
+        else:
+            # Parse bucket data
+            bucket = json.loads(bucket_data)
         time_passed = now - bucket['last_update']
         
         # Calculate token refill based on time passed
@@ -88,7 +87,6 @@ class RateLimiter:
 
         # Consume a token
         bucket['tokens'] -= 1
-        import json
         await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), json.dumps(bucket))
         return False
 
@@ -117,7 +115,6 @@ class RateLimiter:
             }
 
         # Parse bucket data
-        import json
         bucket = json.loads(bucket_data)
         now = time.time()
         time_passed = now - bucket['last_update']
