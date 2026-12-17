@@ -101,6 +101,10 @@ WORKER_CONCURRENCY=4
 LLM_MODEL_PATH=/app/models/tinyllama.gguf
 ```
 
+## Responsible crawling
+
+The crawler sends an identifying User-Agent for sitemap, page and Playwright requests. Configure `CRAWLER_USER_AGENT` and optionally `CRAWLER_CONTACT_URL` in the environment; see [Responsible crawling](docs/responsible-crawling.md) for identity, per-domain rate/frequency settings, robots.txt status, persisted page data and site-owner opt-out guidance.
+
 ## Domain Configuration
 
 Add domain configurations in `fixtures/domains/` as JSON files:
