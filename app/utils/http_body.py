@@ -6,8 +6,15 @@ a `str` back.
 """
 import gzip
 import re
+from urllib.parse import urlsplit
 
 _CHARSET_RE = re.compile(r'charset\s*=\s*["\']?([\w.-]+)', re.IGNORECASE)
+
+
+def is_gzipped(raw: bytes, url: str, content_type: str) -> bool:
+    return 'gzip' in content_type.lower() or (
+        raw.startswith(b'\x1f\x8b') and urlsplit(url).path.endswith('.gz')
+    )
 
 
 def decode_body(raw: bytes, url: str, content_type: str) -> str:
@@ -16,12 +23,8 @@ def decode_body(raw: bytes, url: str, content_type: str) -> str:
     Falls back to UTF-8 with replacement characters when no charset is declared,
     the charset is unknown, or the bytes do not match it.
     """
-    content_type = (content_type or '').lower()
-    is_gzipped = (
-        'gzip' in content_type
-        or (url.endswith('.gz') and raw.startswith(b'\x1f\x8b'))
-    )
-    if is_gzipped:
+    content_type = content_type or ''
+    if is_gzipped(raw, url, content_type):
         raw = gzip.decompress(raw)
 
     match = _CHARSET_RE.search(content_type)
