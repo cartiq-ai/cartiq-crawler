@@ -121,9 +121,9 @@ The crawler sends an identifiable `CartIQCrawler/<version>` User-Agent on every 
 
 ## Domain Configuration
 
-Add domain configurations in `fixtures/domains/` as JSON files. Every JSON file in
-`app/fixtures/domains/` is validated by `tests/test_domain_fixtures.py`, which runs in CI, so an
-invalid fixture fails the build before the domain can be skipped at startup:
+Add domain configurations as JSON files in `app/fixtures/domains/`.
+CI runs `tests/test_domain_fixtures.py` on every file there and reports the
+filename and validation error for invalid fixtures. Example:
 
 ```json
 {
@@ -206,7 +206,7 @@ readinessProbe:
 
 ### Adding Domains
 
-1. Create a JSON file in `fixtures/domains/` with domain configuration
+1. Create a JSON file in `app/fixtures/domains/` with domain configuration
 2. Restart the application to sync domains
 3. The system will automatically discover sitemaps and start crawling
 

@@ -17,6 +17,7 @@ CartIQ Crawler has no tagged releases yet.
 
 ### Added
 
+- CI validates each domain JSON fixture and reports the filename on failure (#60).
 - Sitemap-driven URL discovery, page classification and product data extraction with local GGUF models (llama-cpp-python).
 - FastAPI service with a FastWorker task queue and Redis, plus per-domain leaky-bucket rate limiting.
 - Liveness and readiness probes (#43).
