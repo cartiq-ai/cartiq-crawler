@@ -100,6 +100,7 @@ async def crawl_url(ctx, url_id: int, url: str) -> Dict:
     # Create aiohttp session
     logger.debug(f"Creating HTTP session for {url}")
     async with public_session() as session:
+        http_status = None
         try:
             # Fetch the page
             logger.info(f"Sending GET request to {url}")
@@ -107,6 +108,7 @@ async def crawl_url(ctx, url_id: int, url: str) -> Dict:
                 logger.debug(f"Received response with status {response.status} from {url}")
                 content = await response.read()
                 status = response.status
+                http_status = status
                 crawl_status, future_is_active = crawl_status_for(status)
 
                 if not future_is_active:
@@ -117,12 +119,8 @@ async def crawl_url(ctx, url_id: int, url: str) -> Dict:
                 content_type = response.headers.get('content-type', '').lower()
                 logger.debug(f"Content-Type: {content_type}")
                 
-                try:
-                    content = decode_body(content, url, content_type)
-                    logger.debug(f"Decoded content length: {len(content)} bytes")
-                except Exception as e:
-                    logger.error(f"Error decoding content from {url}: {e}")
-                    return None
+                content = decode_body(content, url, content_type)
+                logger.debug(f"Decoded content length: {len(content)} bytes")
 
                 # Create crawl log entry
                 logger.info(f"Creating crawl log entry for URL {url_id}")
@@ -171,7 +169,7 @@ async def crawl_url(ctx, url_id: int, url: str) -> Dict:
                 crawl_log = CrawlLog(
                     url_id=url_id,
                     status=CrawlStatus.FAILED,
-                    http_status=None
+                    http_status=http_status
                 )
                 db.add(crawl_log)
                 await db.commit()  # Commit to get the ID
