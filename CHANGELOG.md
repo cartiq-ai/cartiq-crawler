@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Gzipped sitemaps served as XML are decompressed even when the URL has a query string.
+- Error responses are recorded as `failed` (and `410 Gone` as `not_found`) instead of `done` (#54).
+- URLs are recrawled after `url_frequency` seconds on SQLite as well as PostgreSQL (#48).
+- `GET /domain/{domain}` returns the domain and its settings instead of a 500 error (#47).
 - New domains seed every `Sitemap:` listed in robots.txt, not just the first (#59).
 - URL listings are ordered by ID for stable pagination, and existing domains return empty lists for empty pages; only unknown domains return 404 (#55, #56).
 - Domain names with an upper-case scheme, leading spaces before the scheme, or a trailing dot are accepted (#57).
@@ -18,6 +21,7 @@ CartIQ Crawler has no tagged releases yet.
 
 ### Added
 
+- CI validates each domain JSON fixture and reports the filename on failure (#60).
 - Sitemap-driven URL discovery, page classification and product data extraction with local GGUF models (llama-cpp-python).
 - FastAPI service with a FastWorker task queue and Redis, plus per-domain leaky-bucket rate limiting.
 - Liveness and readiness probes (#43).
@@ -26,6 +30,7 @@ CartIQ Crawler has no tagged releases yet.
 
 ### Changed
 
+- `parse_sitemap` looks up existing URLs in batches and reports `urls_new` (#61).
 - FastWorker is installed from PyPI; deploy-specific files were removed for open source.
 - The Docker image is built on Python 3.12, as `pyproject.toml` requires (#30).
 - Domains with multi-label names are accepted.

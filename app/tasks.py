@@ -5,6 +5,8 @@ from datetime import datetime, timedelta
 from typing import Dict
 import aiohttp
 from utils.content import content_digest
+from utils.crawl_status import crawl_status_for
+from utils.crawl_schedule import due_urls_query
 from utils.safe_http import public_session
 from utils.http_body import decode_body
 import zlib
@@ -98,21 +100,8 @@ async def scan_urls_for_crawl() -> Dict:
             available_slots = rate_limit // 10  # Conservative estimate
 
             # Get URLs for this domain that need crawling
-            url_query = select(URL).where(
-                and_(
-                    URL.domain_id == domain.id,
-                    URL.is_active == True,
-                    URL.url_frequency != 0,
-                    or_(
-                        URL.last_crawl_status != CrawlStatus.PROCESSING,
-                        URL.last_crawl_status == None
-                    ),
-                    or_(
-                        URL.last_crawl_at == None,
-                        func.extract('epoch', func.now() - URL.last_crawl_at) >= URL.url_frequency
-                    )
-                )
-            ).order_by(URL.last_crawl_at.asc().nulls_first()).limit(available_slots)
+            dialect_name = session.get_bind().dialect.name
+            url_query = due_urls_query(domain.id, available_slots, dialect_name)
 
             url_result = await session.execute(url_query)
             urls = url_result.scalars().all()
@@ -247,13 +236,12 @@ async def crawl_url(url_id: int, url: str) -> Dict:
                 logger.debug(f"Received response with status {response.status} from {url}")
                 content = await response.read()
                 status = response.status
-                crawl_status = CrawlStatus.DONE
-                future_is_active = True
+                crawl_status, future_is_active = crawl_status_for(status)
 
-                if status == 404:
-                    logger.info(f"URL {url} returned 404 - marking as NOT_FOUND")
-                    crawl_status = CrawlStatus.NOT_FOUND
-                    future_is_active = False
+                if not future_is_active:
+                    logger.info(f"URL {url} returned {status} - marking as {crawl_status.name}")
+                elif crawl_status != CrawlStatus.DONE:
+                    logger.warning(f"URL {url} returned {status} - marking as {crawl_status.name}")
 
                 content_type = response.headers.get('content-type', '').lower()
                 logger.debug(f"Content-Type: {content_type}")

@@ -6,6 +6,7 @@ from models.crawl import URL, CrawlStatus
 from models.domain import Domain, DomainSettings
 from collections import defaultdict
 from services.rate_limiter import RateLimiter
+from utils.crawl_schedule import due_urls_query
 import random
 
 # Set up logging
@@ -72,21 +73,8 @@ async def scan_urls_for_crawl(ctx) -> None:
                 continue
             
             # Get URLs for this domain that need crawling
-            url_query = select(URL).where(
-                and_(
-                    URL.domain_id == domain.id,
-                    URL.is_active == True,
-                    URL.url_frequency != 0,
-                    or_(
-                        URL.last_crawl_status != CrawlStatus.PROCESSING,
-                        URL.last_crawl_status == None
-                    ),
-                    or_(
-                        URL.last_crawl_at == None,
-                        func.extract('epoch', func.now() - URL.last_crawl_at) >= URL.url_frequency
-                    )
-                )
-            ).order_by(URL.last_crawl_at.asc().nulls_first()).limit(available_slots)
+            dialect_name = session.get_bind().dialect.name
+            url_query = due_urls_query(domain.id, available_slots, dialect_name)
             
             url_result = await session.execute(url_query)
             urls = url_result.scalars().all()
