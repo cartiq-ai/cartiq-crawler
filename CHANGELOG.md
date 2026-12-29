@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Response decode failures during a crawl record a `failed` crawl log with the HTTP status instead of leaving the URL stuck in `processing`.
 - Gzipped sitemaps served as XML are decompressed even when the URL has a query string.
 - Error responses are recorded as `failed` (and `410 Gone` as `not_found`) instead of `done` (#54).
 - URLs are recrawled after `url_frequency` seconds on SQLite as well as PostgreSQL (#48).
