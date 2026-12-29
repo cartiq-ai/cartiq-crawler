@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Error responses are recorded as `failed` (and `410 Gone` as `not_found`) instead of `done` (#54).
 - URLs are recrawled after `url_frequency` seconds on SQLite as well as PostgreSQL (#48).
 - `GET /domain/{domain}` returns the domain and its settings instead of a 500 error (#47).
 - New domains seed every `Sitemap:` listed in robots.txt, not just the first (#59).
