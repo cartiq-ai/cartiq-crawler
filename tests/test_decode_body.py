@@ -26,3 +26,14 @@ def test_plain_body_is_returned_as_text():
 def test_unknown_charset_falls_back_to_utf8():
     raw = "café".encode("utf-8")
     assert decode_body(raw, "https://example.com/", "text/html; charset=not-a-charset") == "café"
+
+
+def test_gzipped_sitemap_with_query_string():
+    url = "https://example.com/sitemap.xml.gz?part=2"
+    raw = gzip.compress(b"<urlset/>")
+    assert decode_body(raw, url, "application/xml") == "<urlset/>"
+
+
+def test_already_decompressed_sitemap_with_query_string():
+    url = "https://example.com/sitemap.xml.gz?part=2"
+    assert decode_body(b"<urlset/>", url, "application/xml") == "<urlset/>"

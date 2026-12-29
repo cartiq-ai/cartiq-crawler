@@ -1,4 +1,5 @@
 import aiohttp
+from utils.http_body import is_gzipped
 from utils.safe_http import public_session
 from utils.crawler_identity import crawler_user_agent
 import asyncio
@@ -93,15 +94,8 @@ class SitemapCrawler:
                         if response.status == 200:
                             content = await response.read()
                             
-                            # Check if content is gzipped based on content-type header or file extension
-                            content_type = response.headers.get('content-type', '').lower()
-                            is_gzipped = (
-                                'gzip' in content_type or 
-                                'application/gzip' in content_type or 
-                                (url.endswith('.gz') and content.startswith(b'\x1f\x8b'))  # Check gzip magic number
-                            )
-                            
-                            if is_gzipped:
+                            content_type = response.headers.get('content-type', '')
+                            if is_gzipped(content, url, content_type):
                                 logger.info(f"Decompressing gzipped content from {url}")
                                 try:
                                     content = gzip.decompress(content)
