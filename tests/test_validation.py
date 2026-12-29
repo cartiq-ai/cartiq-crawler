@@ -6,6 +6,8 @@ from pydantic import BaseModel, ValidationError
 from utils.validation import (
     DomainPathParams,
     DomainValidationMixin,
+    PaginationParams,
+    URLValidationMixin,
     validate_domain_name,
     validate_url_format,
 )
@@ -13,6 +15,10 @@ from utils.validation import (
 
 class DomainModel(DomainValidationMixin, BaseModel):
     domain: str
+
+
+class URLModel(URLValidationMixin, BaseModel):
+    url: str
 
 
 @pytest.mark.parametrize(
@@ -69,3 +75,13 @@ def test_url_format():
     for bad in ["", "example.com", "ftp://example.com", "https:// example.com"]:
         with pytest.raises(HTTPException):
             validate_url_format(bad)
+
+
+def test_url_validation_mixin_and_pagination_params():
+    assert URLModel(url="https://example.com/p/1").url == "https://example.com/p/1"
+    with pytest.raises(ValidationError):
+        URLModel(url="ftp://example.com")
+    params = PaginationParams(skip=10, limit=25)
+    assert params.skip == 10
+    assert params.limit == 25
+    assert PaginationParams.model_config.get("validate_by_name") is True

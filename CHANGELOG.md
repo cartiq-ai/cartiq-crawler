@@ -30,6 +30,7 @@ CartIQ Crawler has no tagged releases yet.
 
 ### Changed
 
+- Models use Pydantic v2 `field_validator` and `ConfigDict` (#58).
 - `parse_sitemap` looks up existing URLs in batches and reports `urls_new` (#61).
 - FastWorker is installed from PyPI; deploy-specific files were removed for open source.
 - The Docker image is built on Python 3.12, as `pyproject.toml` requires (#30).

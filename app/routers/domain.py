@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Optional
-from pydantic import BaseModel, validator, Field
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 import re
 
@@ -19,8 +19,7 @@ class DomainResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class DomainSettingsResponse(BaseModel):
     sitemap_frequency: Optional[int]
@@ -28,8 +27,7 @@ class DomainSettingsResponse(BaseModel):
     rate_limit_type: RateLimitType
     rate_limit_value: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class DomainDetailResponse(BaseModel):
     id: int
@@ -39,8 +37,7 @@ class DomainDetailResponse(BaseModel):
     updated_at: datetime
     settings: Optional[DomainSettingsResponse]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 @router.get("/{domain}", response_model=DomainDetailResponse)
 async def get_domain_details(

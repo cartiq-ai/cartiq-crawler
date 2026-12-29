@@ -1,6 +1,6 @@
 import re
 from typing import Optional
-from pydantic import BaseModel, validator, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from fastapi import HTTPException, status
 
 def _normalize_domain(value: str) -> str:
@@ -16,14 +16,16 @@ def _normalize_domain(value: str) -> str:
 class DomainValidationMixin:
     """Mixin class for domain-related validations"""
 
-    @validator('domain')
+    @field_validator('domain')
+    @classmethod
     def validate_domain(cls, v):
         return _normalize_domain(v)
 
 class URLValidationMixin:
     """Mixin class for URL-related validations"""
     
-    @validator('url')
+    @field_validator('url')
+    @classmethod
     def validate_url(cls, v):
         if not v:
             raise ValueError('URL cannot be empty')
@@ -39,14 +41,14 @@ class PaginationParams(BaseModel):
     skip: int = Field(0, ge=0, description="Number of items to skip")
     limit: int = Field(100, ge=1, le=1000, description="Number of items to return (max 1000)")
     
-    class Config:
-        allow_population_by_field_name = True
+    model_config = ConfigDict(validate_by_name=True)
 
 class DomainPathParams(BaseModel):
     """Path parameters for domain endpoints"""
     domain: str = Field(..., description="Domain name")
     
-    @validator('domain')
+    @field_validator('domain')
+    @classmethod
     def validate_domain(cls, v):
         return _normalize_domain(v)
 
