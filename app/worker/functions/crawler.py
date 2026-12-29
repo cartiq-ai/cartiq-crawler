@@ -2,6 +2,7 @@ import logging
 from typing import Dict
 import aiohttp
 from utils.content import content_digest
+from utils.crawl_status import crawl_status_for
 from utils.safe_http import public_session
 from utils.http_body import decode_body
 import zlib
@@ -106,13 +107,12 @@ async def crawl_url(ctx, url_id: int, url: str) -> Dict:
                 logger.debug(f"Received response with status {response.status} from {url}")
                 content = await response.read()
                 status = response.status
-                crawl_status = CrawlStatus.DONE
-                future_is_active = True
-                
-                if status == 404:
-                    logger.info(f"URL {url} returned 404 - marking as NOT_FOUND")
-                    crawl_status = CrawlStatus.NOT_FOUND
-                    future_is_active = False
+                crawl_status, future_is_active = crawl_status_for(status)
+
+                if not future_is_active:
+                    logger.info(f"URL {url} returned {status} - marking as {crawl_status.name}")
+                elif crawl_status != CrawlStatus.DONE:
+                    logger.warning(f"URL {url} returned {status} - marking as {crawl_status.name}")
                 
                 content_type = response.headers.get('content-type', '').lower()
                 logger.debug(f"Content-Type: {content_type}")
